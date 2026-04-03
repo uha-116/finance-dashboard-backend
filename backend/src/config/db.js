@@ -1,12 +1,7 @@
+const Database = require('better-sqlite3');
 
-const sqlite3 = require('sqlite3').verbose();
+const db = new Database(process.env.DB_PATH || 'database.db');
 
-const db = new sqlite3.Database(process.env.DB_PATH, (err) => {
-  if (err) {
-    console.error('DB connection error:', err.message);
-  } else {
-    console.log('Connected to SQLite database');
-  }
-});
+console.log('Connected to SQLite database');
 
 module.exports = db;

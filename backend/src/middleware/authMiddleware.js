@@ -15,31 +15,30 @@ const authMiddleware = (req, res, next) => {
     // 2. Verify token
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
-    // 3. Fetch user from DB
-    db.get(
-      `SELECT id, role, is_active FROM users WHERE id = ?`,
-      [decoded.userId],
-      (err, user) => {
-        if (err) return res.status(500).json({ message: 'DB error' });
-
-        if (!user) {
-          return res.status(401).json({ message: 'User not found' });
-        }
-
-        // 4. Check if user is active
-        if (!user.is_active) {
-          return res.status(403).json({ message: 'User is inactive' });
-        }
-
-        // 5. Attach user to request
-        req.user = {
-          id: user.id,
-          role: user.role
-        };
-
-        next();
-      }
+    // 3. Fetch user from DB (SYNC - better-sqlite3)
+    const stmt = db.prepare(
+      `SELECT id, role, is_active FROM users WHERE id = ?`
     );
+
+    const user = stmt.get(decoded.userId);
+
+    if (!user) {
+      return res.status(401).json({ message: 'User not found' });
+    }
+
+    // 4. Check if user is active
+    if (!user.is_active) {
+      return res.status(403).json({ message: 'User is inactive' });
+    }
+
+    // 5. Attach user to request
+    req.user = {
+      id: user.id,
+      role: user.role
+    };
+
+    next();
+
   } catch (err) {
     return res.status(401).json({ message: 'Invalid or expired token' });
   }

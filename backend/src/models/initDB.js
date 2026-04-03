@@ -1,10 +1,10 @@
 const db = require('../config/db');
 
 const initDB = () => {
-  db.serialize(() => {
+
 
     // USERS TABLE
-   db.run(`
+   db.prepare(`
   CREATE TABLE IF NOT EXISTS users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL,
@@ -15,10 +15,10 @@ const initDB = () => {
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
   )
-`);
+`).run();
 
     // FINANCIAL RECORDS TABLE
-    db.run(`
+    db.prepare(`
   CREATE TABLE IF NOT EXISTS financial_records (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     amount NUMERIC NOT NULL,
@@ -29,14 +29,14 @@ const initDB = () => {
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
   )
-`);
+`).run();
 
-db.run(`CREATE INDEX IF NOT EXISTS idx_records_date ON financial_records(date)`);
-db.run(`CREATE INDEX IF NOT EXISTS idx_records_category ON financial_records(category)`);
-db.run(`CREATE INDEX IF NOT EXISTS idx_records_type ON financial_records(type)`);
+db.prepare(`CREATE INDEX IF NOT EXISTS idx_records_date ON financial_records(date)`).run();
+db.prepare(`CREATE INDEX IF NOT EXISTS idx_records_category ON financial_records(category)`).run();
+db.prepare(`CREATE INDEX IF NOT EXISTS idx_records_type ON financial_records(type)`).run();
 
   
-})
+
 
 console.log('Tables initialized');
 };
