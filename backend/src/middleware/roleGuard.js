@@ -1,3 +1,5 @@
+const errorCodes = require('../utils/errorCodes');
+
 const requireRoles = (allowedRoles) => {
   return (req, res, next) => {
 
@@ -5,15 +7,21 @@ const requireRoles = (allowedRoles) => {
     const user = req.user;
 
     if (!user) {
-      return res.status(401).json({ message: 'Unauthorized' });
+      return next({
+        code: errorCodes.UNAUTHORIZED,
+        message: 'Unauthorized'
+      });
     }
 
     // Check role
     if (!allowedRoles.includes(user.role)) {
-      return res.status(403).json({ message: 'Forbidden: insufficient role' });
+      return next({
+        code: errorCodes.FORBIDDEN,
+        message: 'Forbidden: insufficient role'
+      });
     }
 
-    next();
+    return next();
   };
 };
 

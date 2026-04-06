@@ -16,18 +16,12 @@ app.get('/', (req, res) => {
   res.send('API is running...');
 });
 
+const initDB = require('./models/initDB');
+initDB();
 
-// // Temporary Check
-// const requireRoles = require('./middleware/roleGuard');
-
-// app.get(
-//   '/admin-only',
-//   authMiddleware,
-//   requireRoles(['hello']),
-//   (req, res) => {
-//     res.json({ message: 'Access granted' });
-//   }
-// );
+// Global error handler
+const errorHandler = require('./middleware/errorHandler');
+app.use(errorHandler);
 
 
 const PORT = process.env.PORT || 3000;
@@ -35,5 +29,4 @@ app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
 });
 
-const initDB = require('./models/initDB');
-initDB();
+

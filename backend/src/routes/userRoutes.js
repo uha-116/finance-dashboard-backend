@@ -11,9 +11,15 @@ router.use(authMiddleware);
 // Only admin allowed
 router.use(requireRoles(['admin']));
 
-router.post('/', userController.createUser);
+const {
+  validateCreateUser,
+  validateUpdateUser
+} = require('../middleware/validateUser');
+
+router.post('/', validateCreateUser, userController.createUser);
+router.patch('/:id', validateUpdateUser, userController.updateUser);
 router.get('/', userController.getUsers);
 router.get('/:id', userController.getUser);
-router.patch('/:id', userController.updateUser);
+
 
 module.exports = router;

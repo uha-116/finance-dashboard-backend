@@ -1,12 +1,16 @@
 const jwt = require('jsonwebtoken');
 const db = require('../config/db');
+const errorCodes = require('../utils/errorCodes');
 
 const authMiddleware = (req, res, next) => {
   const authHeader = req.headers.authorization;
 
   // 1. Check token exists
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
-    return res.status(401).json({ message: 'No token provided' });
+    return next({
+      code: errorCodes.UNAUTHORIZED,
+      message: 'No token provided'
+    });
   }
 
   const token = authHeader.split(' ')[1];
@@ -23,24 +27,34 @@ const authMiddleware = (req, res, next) => {
     const user = stmt.get(decoded.userId);
 
     if (!user) {
-      return res.status(401).json({ message: 'User not found' });
+      return next({
+        code: errorCodes.UNAUTHORIZED,
+        message: 'User not found'
+      });
     }
 
     // 4. Check if user is active
     if (!user.is_active) {
-      return res.status(403).json({ message: 'User is inactive' });
+      return next({
+        code: errorCodes.FORBIDDEN,
+        message: 'User is inactive'
+      });
     }
 
     // 5. Attach user to request
     req.user = {
       id: user.id,
-      role: user.role
+      role: user.role,
+      is_active: user.is_active
     };
 
-    next();
+    return next();
 
   } catch (err) {
-    return res.status(401).json({ message: 'Invalid or expired token' });
+    return next({
+      code: errorCodes.UNAUTHORIZED,
+      message: 'Invalid or expired token'
+    });
   }
 };
 
