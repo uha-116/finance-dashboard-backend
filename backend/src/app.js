@@ -19,6 +19,9 @@ app.get('/', (req, res) => {
 const initDB = require('./models/initDB');
 initDB();
 
+const recordRoutes = require('./routes/recordRoutes');
+app.use('/records', recordRoutes);
+
 // Global error handler
 const errorHandler = require('./middleware/errorHandler');
 app.use(errorHandler);
