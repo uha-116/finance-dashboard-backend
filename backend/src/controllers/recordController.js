@@ -48,7 +48,7 @@ function updateRecord(req, res, next) {
 function deleteRecord(req, res, next) {
   try {
     recordService.deleteRecord(req.params.id);
-    res.json({ success: true });
+    res.status(200).json({ success: true });
   } catch (err) {
     next(err);
   }

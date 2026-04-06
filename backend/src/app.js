@@ -22,6 +22,9 @@ initDB();
 const recordRoutes = require('./routes/recordRoutes');
 app.use('/records', recordRoutes);
 
+const dashboardRoutes = require('./routes/dashboardRoutes');
+app.use('/dashboard', dashboardRoutes);
+
 // Global error handler
 const errorHandler = require('./middleware/errorHandler');
 app.use(errorHandler);
